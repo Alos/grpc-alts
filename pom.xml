@@ -33,16 +33,23 @@
 		<spring-cloud-gcp.version>7.4.1</spring-cloud-gcp.version>
 		<spring-cloud.version>2025.0.0</spring-cloud.version>
 		<spring-grpc.version>0.12.0</spring-grpc.version>
+        <jib.version>3.5.1</jib.version>
 	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>com.google.cloud</groupId>
 			<artifactId>spring-cloud-gcp-starter</artifactId>
 		</dependency>
+        <!-- Added manually to make ALTS work -->
         <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-alts</artifactId>
         </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-context</artifactId>
+        </dependency>
+        <!-- Normal dependencies for gRPC below -->
 		<dependency>
 			<groupId>io.grpc</groupId>
 			<artifactId>grpc-services</artifactId>
@@ -62,7 +69,11 @@
 			<artifactId>spring-grpc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-	</dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+    </dependencies>
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -119,7 +130,33 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>${jib.version}</version>
+                <configuration>
+                    <from>
+                        <image>
+                            gcr.io/distroless/java25-debian13@sha256:a5beeb9a3ebcc3d871911cae67ad36bc2c874b28c70d57dcd4ac0d21ff246efa
+                        </image>
+                    </from>
+                    <to>
+                        <image>
+                            us-central1-docker.pkg.dev/sfelix-louhi/microservices/${project.artifactId}-service
+                        </image>
+                    </to>
+                </configuration>
+            </plugin>
 		</plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>com.google.cloud.tools</groupId>
+                    <artifactId>jib-maven-plugin</artifactId>
+                    <version>${jib.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
 	</build>
 
 </project>

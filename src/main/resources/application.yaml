@@ -1,3 +1,32 @@
 spring:
   application:
     name: grpc-demo
+logging:
+  level:
+    org.springframework.boot.autoconfigure.grpc: DEBUG
+    io.grpc: DEBUG
+    io.grpc.alts: DEBUG
+
+
+
+management:
+  tracing:
+    sampling:
+      probability: 0.5
+  metrics:
+    tags:
+      application: '${spring.application.name}'
+    enable:
+      all: true
+  endpoint:
+    health:
+      access: 'read_only'
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: 'modulith,health,metrics,env,configprops,beans'
+  observations:
+    annotations:
+      enabled: true
